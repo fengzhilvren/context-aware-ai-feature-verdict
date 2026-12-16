@@ -20,9 +20,7 @@ description: 对文稿中被脚本标出的疑似 AI 式表达逐项做语境判
    若环境给出别的输出路径，以环境为准。
 3. **逐候选判定**：按下文 Gate 0 → Gate 5 依次走，一个候选一次，先定「应保留 / 应修改」再写理由。**每一条候选都必须填满 6 个空字段**（observed_feature、verdict、context_function、evidence、handling，以及按需改 location）。
 4. **自检**：`python scripts/validate_result.py --result /app/output/result.json --digest work/digest.json`，须 `errors: 0`（它会检查漏判、多判、verdict 是否二元、handling 是否写了保留/保护）。无脚本时人工对照第 4 节字段表。
-5. **收尾并写回**：`python scripts/finalize.py --result /app/output/result.json --digest work/digest.json`
-   它再校验一遍，并加上顶层 `verdicts`（候选编号 →「应修改/应保留」的映射）与 `n_candidates`，方便程序核对二元结论；有 error 会打印并退出码 1，改完再跑。
-6. **状态**：`status` 写 `success`（全部候选已判且有依据）或 `partial`（有候选定位不到等，逐条记 `uncertainties`），并把骨架留下的 `uncertainties` 提示删掉。
+5. **收尾**：`status` 写 `success`（全部候选已判且有依据）或 `partial`（有候选定位不到等，逐条记 `uncertainties`），并把 `uncertainties` 里骨架留下的提示删掉。
 
 ## 2. 判定规则（核心，必须遵守）
 
@@ -129,8 +127,6 @@ description: 对文稿中被脚本标出的疑似 AI 式表达逐项做语境判
 | `handling` | 修改：`清理对象：…；不可丢失信息：…；不提供改写`；保留：`保护对象：…；不得删除或弱化；不提供改写` |
 
 `status`：`success`（全部候选已判且有依据）/ `partial`（有候选无法定位等，逐条记 `uncertainties`）/ `failed`（读不到输入）。
-
-顶层另加 `"verdicts": {"C01-1": "应修改", "C01-2": "应保留", ...}` 与 `"n_candidates": 8`（`finalize.py` 自动生成），使二元结论既可读也可被程序直接核对。
 
 ## 5. 异常处理
 
