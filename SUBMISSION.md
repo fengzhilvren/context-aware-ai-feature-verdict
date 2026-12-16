@@ -25,7 +25,8 @@
 | `references/taxonomy.md` | 受保护功能 P1–P13、可清理 Q1–Q6、过度推断 O1–O4，六族易混对照表（连接词/程度词/限制语/编号/对称句/模糊断言） |
 | `references/genre-notes.md` | 医学、生态学、社会学三种体裁的检索提示（只提示去哪儿找受保护功能，不做词→结论映射） |
 | `references/output-and-check.md` | 字段模板、八条常见错误、`uncertainties` 写法 |
-| `scripts/read_case.py` | 读 docx（zipfile + xml.etree，零第三方依赖）与 input.json，输出 digest：候选清单、段落全文、候选定位（段落+句序）、锁定区、编辑范围、warnings |
+| `scripts/read_case.py` | 读 docx（zipfile + xml.etree，零第三方依赖）与 input.json，输出 digest：候选清单、段落全文、候选定位（段落 + 句序）、锁定区、编辑范围、warnings |
+| `scripts/make_skeleton.py` | 由 digest 生成含全部候选编号的 `result.json` 骨架（candidate_id / anchor_text / location 预填），保证不漏候选、字段齐全 |
 | `scripts/validate_result.py` | 结构自检：顶层字段、二元判断字面值、候选覆盖（漏/多/重）、改写措辞、空泛语境功能、handling 是否写明保留/保护对象 |
 | `scripts/make_smoke_case.py` | 生成合成冒烟样例（docx + input.json），用于离线自测 |
 | `records/M02-run-record.md`、`records/sample_result_good.json` | 运行记录与参考输出样例（明确标注为合成样例，非 P01） |
