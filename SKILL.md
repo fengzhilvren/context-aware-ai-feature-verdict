@@ -13,12 +13,14 @@ description: 对文稿中被脚本标出的疑似 AI 式表达逐项做语境判
 ## 1. 运行流程（按序，别跳步）
 
 1. **读入**：`python scripts/read_case.py --input <案例目录|input.json|docx> --out work/digest.json`。
-   得到 `candidates`（编号、锚点原文、段落）、`paragraphs`（全文）、`locked`/`editing_scope`、`warnings`。
+   得到 `candidates`（编号、锚点原文、段落号、句序）、`paragraphs`（全文）、`locked`/`editing_scope`、`warnings`。
    若脚本不可用，直接读 input.json 与 docx（docx 解压 `word/document.xml` 即可拿到段落文本）。
-2. **逐候选判定**：按下文 Gate 0 → Gate 5 依次走，一个候选一次，先定「应保留 / 应修改」再写理由。
-3. **写结果**：写到 `/app/output/result.json`（若环境给出别的路径以环境为准）。结构见第 4 节。候选编号与清单逐字一致，一条不缺、一条不重。
-4. **自检**：`python scripts/validate_result.py --result /app/output/result.json --digest work/digest.json`，须 `errors: 0`。无脚本时人工对照第 4 节字段表。
-5. **收尾**：`status` 写 `success`（全部候选已判且有依据）或 `partial`（有候选定位不到等，逐条记 `uncertainties`）。
+2. **建骨架**（防止漏候选）：`python scripts/make_skeleton.py --digest work/digest.json --out /app/output/result.json`
+   生成**含全部候选编号**的 `result.json`，`candidate_id / anchor_text / location` 已填好，只需逐条填空。
+   若环境给出别的输出路径，以环境为准。
+3. **逐候选判定**：按下文 Gate 0 → Gate 5 依次走，一个候选一次，先定「应保留 / 应修改」再写理由。**每一条候选都必须填满 6 个空字段**（observed_feature、verdict、context_function、evidence、handling，以及按需改 location）。
+4. **自检**：`python scripts/validate_result.py --result /app/output/result.json --digest work/digest.json`，须 `errors: 0`（它会检查漏判、多判、verdict 是否二元、handling 是否写了保留/保护）。无脚本时人工对照第 4 节字段表。
+5. **收尾**：`status` 写 `success`（全部候选已判且有依据）或 `partial`（有候选定位不到等，逐条记 `uncertainties`），并把 `uncertainties` 里骨架留下的提示删掉。
 
 ## 2. 判定规则（核心，必须遵守）
 
@@ -104,7 +106,7 @@ description: 对文稿中被脚本标出的疑似 AI 式表达逐项做语境判
       "verdict": "应修改",
       "context_function": "Q1 纯宣布式总结：后句「可见」已承担提示，前句已给出结论",
       "evidence": "定位｜第3段第2句「综上所述，可见……」｜语境｜前句给出结论，后句复述｜依据｜删去后命题与逻辑关系不变",
-      "handling": "清理对象：「综上所述」这一宣布套语；保留内容：后句结论及其依据；不提供改写"
+      "handling": "清理对象：「综上所述」这一宣布套语；不可丢失信息：后句结论及其依据（不提供改写）"
     }
   ],
   "evidence": [],
@@ -122,7 +124,7 @@ description: 对文稿中被脚本标出的疑似 AI 式表达逐项做语境判
 | `verdict` | 只能是 `应修改` 或 `应保留` |
 | `context_function` | 保留：`P 编号 + 具体对象`；修改：`Q/O 编号 + 冗余/越级机制` |
 | `evidence` | `定位｜…｜语境｜…｜依据｜…`，含原文短引（用「」） |
-| `handling` | 修改：`清理对象：…；保留内容：…；不提供改写`；保留：`保护对象：…；不得删除或弱化；不提供改写` |
+| `handling` | 修改：`清理对象：…；不可丢失信息：…；不提供改写`；保留：`保护对象：…；不得删除或弱化；不提供改写` |
 
 `status`：`success`（全部候选已判且有依据）/ `partial`（有候选无法定位等，逐条记 `uncertainties`）/ `failed`（读不到输入）。
 
