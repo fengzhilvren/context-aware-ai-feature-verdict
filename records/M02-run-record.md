@@ -60,6 +60,16 @@ python scripts/validate_result.py --result <result.json> --digest work/P01_diges
 | 与公开参考判定的一致性 | 逐候选对比，列出不一致项及理由 |
 | 异常 | `warnings`/`uncertainties` 全文 |
 
+## 5. 本目录文件
+
+| 文件 | 内容 |
+|---|---|
+| `M02-run-record.md` | 本记录（缺口说明、环境、已执行步骤、复现步骤） |
+| `smoke_digest.json` | 合成样例的一次真实 digest 输出（4 候选、4 段，含 paragraph_index / sentence_index） |
+| `sample_result_good.json` | 合成样例的合规 `result.json` 样例（通过 `validate_result.py`，ok=true） |
+
+（合成样例的 docx 依题目文件类型规定不入包，可用 `scripts/make_smoke_case.py` 一键重建。）
+
 ## 4. 设计核验要点对照（S4）
 
 - **加载方式**：`SKILL.md` 为入口；三个脚本相对路径调用，无需安装；`python scripts/read_case.py --help` 可见参数。
