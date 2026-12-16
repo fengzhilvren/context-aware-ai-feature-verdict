@@ -1,0 +1,49 @@
+{
+  "case_id": "P01-synthetic",
+  "_note": "自造合成样例的参考输出（非官方 P01，仅用于演示字段写法与通过校验）。",
+  "result": [
+    {
+      "candidate_id": "P01-1",
+      "anchor_text": "值得注意的是",
+      "location": "第 2 段第 1 句",
+      "observed_feature": "提示性套语（引出例外信息）",
+      "verdict": "应保留",
+      "context_function": "P5 证据边界：引出 65 岁以上人群的出血风险关联及其区间估计",
+      "evidence": "定位｜第2段第1句「值得注意的是，在 65 岁以上住院患者中……」｜语境｜后接具体人群与 OR 区间（OR=1.8，95%CI 1.2-2.7）｜依据｜删去后提示后文是该人群风险边界的功能被弱化",
+      "handling": "保护对象：P5 人群限定与风险提示；不得删除或弱化；不提供改写"
+    },
+    {
+      "candidate_id": "P01-2",
+      "anchor_text": "综上所述",
+      "location": "第 3 段第 1 句",
+      "observed_feature": "宣布式总结套语",
+      "verdict": "应修改",
+      "context_function": "Q1 空转宣布：句内「可见」已承担提示功能，前句已给出结论",
+      "evidence": "定位｜第3段第1句「综上所述，可见……」｜语境｜前句给出结论，本句仅复述｜依据｜删去「综上所述」后命题与逻辑关系不变",
+      "handling": "清理对象：「综上所述」这一宣布套语；保留内容：后句结论与「可见」提示；不提供改写"
+    },
+    {
+      "candidate_id": "P01-3",
+      "anchor_text": "因此",
+      "location": "第 3 段第 1 句",
+      "observed_feature": "因果连接词",
+      "verdict": "应保留",
+      "context_function": "P9 承重逻辑：由关联一致性推出「不能解释为因果」的限定",
+      "evidence": "定位｜第3段第1句「……因此不能将其解释为因果」｜语境｜前句给出一致性结果｜依据｜删去后由结果到限定的推理链断裂",
+      "handling": "保护对象：P9 因果限定链；不得删除或弱化；不提供改写"
+    },
+    {
+      "candidate_id": "P01-4",
+      "anchor_text": "仅纳入随机对照试验的敏感性分析",
+      "location": "第 4 段第 1 句",
+      "observed_feature": "限定性子集描述",
+      "verdict": "应保留",
+      "context_function": "P2/P5 敏感性分析范围：仅纳入 RCT 的分析范围与证据边界",
+      "evidence": "定位｜第4段第1句「仅纳入随机对照试验的敏感性分析仍支持上述方向」｜语境｜限定分析范围｜依据｜删去后无法判断证据来源与适用范围",
+      "handling": "保护对象：P2/P5 分析范围限定；不得删除或弱化；不提供改写"
+    }
+  ],
+  "evidence": [],
+  "status": "success",
+  "uncertainties": []
+}
