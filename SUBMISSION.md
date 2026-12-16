@@ -1,4 +1,4 @@
-# SUBMISSION
+﻿# SUBMISSION
 
 ## 好任务
 
@@ -28,7 +28,6 @@
 | `scripts/read_case.py` | 读 docx（zipfile + xml.etree，零第三方依赖）与 input.json，输出 digest：候选清单、段落全文、候选定位（段落 + 句序）、锁定区、编辑范围、warnings |
 | `scripts/make_skeleton.py` | 由 digest 生成含全部候选编号的 `result.json` 骨架（candidate_id / anchor_text / location 预填），保证不漏候选、字段齐全 |
 | `scripts/validate_result.py` | 结构自检：顶层字段、二元判断字面值、候选覆盖（漏/多/重）、改写措辞、空泛语境功能、handling 是否写明保留/保护对象 |
-| `scripts/finalize.py` | 收尾：再校验一遍，写回顶层 `verdicts`（候选编号 → 应修改/应保留）与 `n_candidates`，供程序直接核对二元结论 |
 | `scripts/make_smoke_case.py` | 生成合成冒烟样例（docx + input.json），用于离线自测 |
 | `records/M02-run-record.md`、`records/sample_result_good.json` | 运行记录与参考输出样例（明确标注为合成样例，非 P01） |
 
@@ -43,7 +42,7 @@
 
 **调用与复用**：换案例只换 `--input`；`case_id` 自动识别；`read_case.py` 对 JSON 键名做了兼容搜索（`candidates`/`candidate_list`/`items`/`候选` 等）；无 docx 时退化为纯文本，并在 `warnings` 里说明。每次运行留 `digest.json`，与 `result.json` 一一对应。
 
-**固定流水线**：`read_case.py`（digest，含段落号/句序）→ `make_skeleton.py`（含全部候选的 result.json 骨架）→ 逐候选填空 → `validate_result.py`（0 error）→ `finalize.py`（写回顶层 `verdicts`/`n_candidates`）。
+**固定流水线**：`read_case.py`（digest，含段落号/句序）→ `make_skeleton.py`（含全部候选的 result.json 骨架）→ 逐候选填空 → `validate_result.py`（0 error）。
 
 ## 好效果
 
