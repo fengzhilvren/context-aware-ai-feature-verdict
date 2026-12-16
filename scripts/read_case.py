@@ -185,11 +185,14 @@ def locate(anchor, paras, last_pi):
 
 
 def sentence_of(paragraph, anchor):
+    """Return (sentence_text, 1-based sentence index within the paragraph)."""
     sents = split_sentences(paragraph)
-    for s in sents:
+    for i, s in enumerate(sents):
         if anchor and (anchor in s or re.sub(r"\s+", "", anchor) in re.sub(r"\s+", "", s)):
-            return s
-    return sents[0] if sents else paragraph
+            return s, i + 1
+    if sents:
+        return sents[0], 1
+    return paragraph, 1
 
 
 def main(argv=None):
@@ -289,9 +292,14 @@ def main(argv=None):
                 "candidate_id": c.get("candidate_id"),
                 "anchor_text": a,
                 "paragraph_index": p["index"] if p else None,
-                "sentence_text": sentence_of(txt, a) if txt else "",
+                "sentence_index": 1,
+                "sentence_text": "",
                 "paragraph_text": txt or "",
             }
+            if txt:
+                st, si = sentence_of(txt, a)
+                rec["sentence_text"] = st
+                rec["sentence_index"] = si
             if p is not None:
                 last_pi = p["index"]
             if a and p is None:
