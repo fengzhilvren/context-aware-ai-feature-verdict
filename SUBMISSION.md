@@ -1,4 +1,4 @@
-﻿# SUBMISSION
+# SUBMISSION
 
 ## 好任务
 
@@ -43,6 +43,32 @@
 **调用与复用**：换案例只换 `--input`；`case_id` 自动识别；`read_case.py` 对 JSON 键名做了兼容搜索（`candidates`/`candidate_list`/`items`/`候选` 等）；无 docx 时退化为纯文本，并在 `warnings` 里说明。每次运行留 `digest.json`，与 `result.json` 一一对应。
 
 **固定流水线**：`read_case.py`（digest，含段落号/句序）→ `make_skeleton.py`（含全部候选的 result.json 骨架）→ 逐候选填空 → `validate_result.py`（0 error）。
+
+**加载、依赖、模型与随机设置**
+
+- 加载：把整个目录放到 `/skills/weekly-skill`（或任意目录），入口是根目录 `SKILL.md`；平台按 frontmatter 的 `name`/`description` 识别技能，其余文件由 SKILL.md 的路径引用调用。
+- 依赖：仅 Python 3 标准库（`json`、`re`、`zipfile`、`xml.etree.ElementTree`、`argparse`、`io`、`os`、`sys`），无网络、无第三方包、无编译步骤；不需要 GPU。
+- 模型：本 Skill 不含模型权重、不调用外部模型；判定由运行平台的 AI 按 SKILL.md 的 Gate 0–5 完成。
+- 随机设置：无随机步骤（不设种子也不依赖种子），同一输入重复运行得到同一份 `digest.json`；`result.json` 中判断与理由由平台 AI 生成，这是唯一非确定性来源。
+
+**可配置项**
+
+| 配置 | 位置 | 作用 |
+|---|---|---|
+| 案例输入 | `--input <案例目录|input.json|docx>` | 换案例只换这个参数；`case_id` 自动识别（JSON 的 `case_id`/`id`/`case` 键或目录名） |
+| 体裁 | `references/genre-notes.md` + SKILL.md 体裁节 | 指定医学综述 / 生态学论文 / 社会学论证等；体裁只决定"去哪儿找受保护功能"，不改变判定标准，可增删条目复用到新体裁 |
+| 作者编辑范围 | `input.json` 的 `editing_scope`（兼容 `edit_scope`/`scope`/`author_scope`/`range`） | 范围外的候选按 Gate 0 判「应保留」并注明受范围约束 |
+| 锁定区 | `input.json` 的 `locked`（兼容 `lock`/`locked_ranges`/`锁定`/`锁定区` 等） | 锁定区内候选一律判「应保留」，不主张改动 |
+| 候选清单 | `input.json` 的 `candidates`（兼容 `candidate_list`/`items`/`候选` 等） | 提供候选编号与锚点原文；清单外的句子不得进入输出 |
+
+**评分要点对照**
+
+| 要点 | 落点 |
+|---|---|
+| S1 语境化判断：读锚点与上下文；形式命中与编辑结论分开；理由回指原文；不机械判错 | `read_case.py` 输出锚点 + 段落 + 句序；SKILL.md「形式命中 ≠ 编辑问题」；`evidence` 模板要求定位 + 原文短引 + 依据；`validate_result.py` 拦截无引文/空泛理由 |
+| S2 边界保护：强制二元、不越出候选；保护定义/条件/否定/方法顺序/证据与结论边界；修改项说明保留内容 | 每候选 `verdict` 只许「应修改/应保留」；校验器拦截漏判、多判、越界；Gate 2 的 P1–P13 清单；handling 模板「清理对象 / 不可丢失信息」 |
+| S3 输入与复用：明确 Word 锚点与候选清单读取方式；可配置体裁、作者范围、指定语境；输出字段稳定完整 | `read_case.py` 解析 `word/document.xml` 段落与 `w:highlight` 高亮 + JSON 候选清单；上表「可配置项」；`make_skeleton.py` 预填全部候选，字段表固定 8 个键 |
+| S4 复现与记录：加载方式、依赖、模型与随机设置；关联冻结输入、运行记录与输出；定义完成与异常状态 | 上文「加载、依赖、模型与随机设置」；`records/M02-run-record.md`（含缺口与复现命令）、`records/smoke_digest.json`、`records/sample_result_good.json`；`status` 取 success / partial / failed 三态并在 `uncertainties` 逐条记异常 |
 
 ## 好效果
 
