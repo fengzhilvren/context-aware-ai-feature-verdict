@@ -20,6 +20,7 @@ import sys
 VERDICTS = ("应修改", "应保留")
 REQ_FIELDS = ("candidate_id", "anchor_text", "location", "observed_feature",
               "verdict", "context_function", "evidence", "handling")
+ALIASES = {"observed_feature": ("hit_feature", "feature", "expression_feature")}
 REWRITE_PAT = re.compile(r"(建议改为|可改为|建议修改为|可替换为|建议表述为|改写为|润色为|替换为|改成[「“\"''])")
 GENERIC_FUNCS = {"承上启下", "承上启下。", "衔接自然", "过渡自然", "上下文衔接", "衔接", "过渡", "总结"}
 QUOTE_PAT = re.compile(r"[「“\"『']([^」”\"』']{2,})[」”\"』']")
@@ -62,7 +63,7 @@ def check(result, digest=None):
             errors.append("%s 不是对象" % tag)
             continue
         for f in REQ_FIELDS:
-            if not _s(it.get(f)):
+            if not _s(it.get(f)) and not any(_s(it.get(a)) for a in ALIASES.get(f, ())):
                 errors.append("%s 缺少字段或为空: %s" % (tag, f))
         cid = _s(it.get("candidate_id"))
         if cid:
@@ -84,8 +85,8 @@ def check(result, digest=None):
         if ev and not QUOTE_PAT.search(ev):
             warnings.append("%s evidence 里没有引原文片段" % tag)
         h = _s(it.get("handling"))
-        if v == "应修改" and "保留" not in h:
-            errors.append("%s 应修改的 handling 必须写「保留内容」" % tag)
+        if v == "应修改" and ("保留" not in h and "不可丢失" not in h):
+            errors.append("%s 应修改的 handling 必须写「不可丢失信息/保留内容」" % tag)
         if v == "应保留" and ("保护" not in h and "不得" not in h):
             errors.append("%s 应保留的 handling 必须写「保护对象/不得削弱」" % tag)
         loc = _s(it.get("location"))
